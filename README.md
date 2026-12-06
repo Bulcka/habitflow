@@ -1,6 +1,6 @@
-#Лабораторная работа 1
+# Лабораторная работа 1
 ## [Сайт о виниловых пластинках](https://bulcka.github.io/habitflow/vinyl-site/index.html)
-
+## [Макет в figma](https://www.figma.com/proto/qoY3gePsIyTazXnmNQA3go/%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0-1-%E2%80%94-%D0%92%D0%B8%D0%BD%D0%B8%D0%BB%D0%BE%D0%B2%D1%8B%D0%B5-%D0%BF%D0%BB%D0%B0%D1%81%D1%82%D0%B8%D0%BD%D0%BA%D0%B8?node-id=2-2&p=f&t=rWTwfXciIgT2Bo2W-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1)
 
 # Лабораторная работа 2 habitflow
 ## Как пользоваться
