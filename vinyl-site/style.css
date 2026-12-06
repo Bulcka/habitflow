@@ -1,0 +1,184 @@
+
+:root {
+    --ink: #14151A;
+    --blue: #2A3FD6;
+    --yellow: #F4C20D;
+    --paper: #ECEEF2;
+    --white: #FFFFFF;
+    --font-head: "Unbounded", "Arial Black", Arial, sans-serif;
+    --font-body: "Onest", "Segoe UI", Arial, sans-serif;
+}
+
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+h1, h2 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 1rem;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.35rem; }
+
+
+header {
+    background: var(--blue);
+    color: var(--white);
+    padding: 28px 20px 24px;
+}
+.subtitle { margin: 0; font-size: 1rem; opacity: .9; }
+header h1 { margin-bottom: .5rem; }
+
+
+nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--ink);
+}
+.tab-btn {
+    padding: 15px 8px;
+    min-height: 48px;               
+    font: 600 1rem var(--font-body);
+    text-align: center;
+    color: var(--white);
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+}
+.tab-btn:hover { background: #23242c; }
+.tab-btn.active {
+    background: var(--yellow);
+    color: var(--ink);
+}
+.tab-btn:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+.send-btn:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+.tab-btn:focus-visible { outline-color: var(--white); outline-offset: -4px; }
+
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.note { font-size: .9rem; color: #4a4d5c; }
+
+
+.home-grid { display: grid; gap: 24px; }
+.home-text p { max-width: 60ch; }
+.hero-img {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    justify-self: center;
+    animation: spin 12s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .hero-img { animation: none; }
+}
+
+
+.facts-list {
+    max-width: 65ch;
+    margin: 0;
+    padding-left: 1.4rem;
+}
+.facts-list li { margin-bottom: .9rem; padding-left: .3rem; }
+.facts-list li::marker { font-weight: 700; color: var(--blue); }
+
+
+.gallery {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+.gallery figure { margin: 0; background: var(--white); }
+.gallery img {
+    max-width: 600px;
+    max-height: 528px;
+    width: 100%;
+    object-fit: contain;
+}
+.gallery figcaption { padding: 10px 14px; font-weight: 600; }
+
+
+form { max-width: 560px; }
+label { display: block; margin: 0 0 6px; font-weight: 600; }
+input[type="text"],
+textarea {
+    display: block;
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 12px;
+    font: 1rem var(--font-body);
+    color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+}
+textarea { resize: vertical; }
+.send-btn {
+    width: 100%;
+    padding: 14px 24px;
+    font: 600 1rem var(--font-body);
+    color: var(--ink);
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+}
+.send-btn:hover { background: var(--ink); color: var(--yellow); }
+
+
+footer {
+    padding: 20px;
+    color: var(--white);
+    background: var(--ink);
+    text-align: center;
+}
+footer p { margin: 0; font-size: .9rem; }
+
+
+@media (min-width: 768px) {
+    h1 { font-size: 2.6rem; }
+    h2 { font-size: 1.8rem; }
+    body { font-size: 1.125rem; }
+
+    header { padding: 48px 40px 40px; }
+    .subtitle { font-size: 1.2rem; }
+
+    nav { display: flex; flex-direction: row; }
+    .tab-btn { flex: 1; }
+
+    main { padding: 48px 40px 64px; }
+
+    .home-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 48px;
+    }
+    .hero-img { max-width: 480px; }
+
+    .gallery { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    .send-btn { width: auto; }
+}

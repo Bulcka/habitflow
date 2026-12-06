@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои виниловые пластинки</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Мои виниловые пластинки</h1>
+        <p class="subtitle">Хобби, в котором музыку нужно поставить руками</p>
+    </header>
+
+    <nav aria-label="Разделы сайта" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="home">Главная</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="facts">Факты</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="gallery">Галерея</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="contact">Контакты</button>
+    </nav>
+
+    <main>
+
+        <section id="home" class="tab-content active" role="tabpanel">
+            <div class="home-grid">
+                <div class="home-text">
+                    <h2>Привет!</h2>
+                    <p>Этот сайт посвящён коллекционированию и прослушиванию виниловых пластинок. Здесь я собрал любопытные факты о виниле, показал несколько обложек и оставил форму для связи.</p>
+                    <p>Винил — это про ритуал: достать диск из конверта, опустить иглу, дослушать сторону до конца и перевернуть её.</p>
+                </div>
+                <img class="hero-img" src="images/vinyl.svg" alt="Виниловая пластинка с жёлтой этикеткой">
+            </div>
+        </section>
+
+
+        <section id="facts" class="tab-content" role="tabpanel">
+            <h2>Факты о виниле</h2>
+            <ol class="facts-list">
+                <li>Долгоиграющую пластинку (LP) на 33⅓ оборота в минуту компания Columbia представила в 1948 году.</li>
+                <li>Сингл на 45 оборотов в минуту выпустила RCA Victor в 1949 году.</li>
+                <li>Стандартный диск LP имеет диаметр 12 дюймов (30 см), а на одной стороне помещается около 20 минут музыки.</li>
+                <li>Слово «винил» пошло от материала — поливинилхлорида (ПВХ), до него пластинки делали из шеллака.</li>
+                <li>В стереозаписи левый и правый каналы записаны на двух разных стенках одной и той же канавки.</li>
+                <li>Пластинки прессуют: нагретую «шайбу» ПВХ зажимают между двумя металлическими матрицами.</li>
+                <li>Каждый апрель проходит Record Store Day — праздник независимых музыкальных магазинов, впервые он прошёл в 2008 году.</li>
+            </ol>
+        </section>
+
+
+        <section id="gallery" class="tab-content" role="tabpanel">
+            <h2>Галерея обложек</h2>
+            <div class="gallery">
+                <figure><img src="images/fishmans-long-season-Cover-Art.jpg" ><figcaption>Fishmans|Long Season </figcaption></figure>
+                <figure><img src="images/have-a-nice-life-deathconsciousness-Cover-Art.jpg" ><figcaption>Have a Nice Life|Deathconsciousness </figcaption></figure>
+                <figure><img src="images/trooper-salute-友達がいました-Cover-Art.jpg" ><figcaption>	Trooper Salute|Tomodachi ga imashita</figcaption></figure>
+                <figure><img src="images/radiohead-ok-computer-Cover-Art.jpg" ><figcaption>	Radiohead|OK Computer</figcaption></figure>
+                <figure><img src="images/radiohead-in-rainbows-Cover-Art.jpg" ><figcaption>Radiohead|In Rainbows</figcaption></figure>
+                <figure><img src="images/my-bloody-valentine-loveless-Cover-Art.jpg"><figcaption>my bloody valentine|Loveless</figcaption></figure>
+            </div>
+        </section>
+
+        <section id="contact" class="tab-content" role="tabpanel">
+            <h2>Написать мне</h2>
+            <form id="contact-form">
+                <label for="name">Имя</label>
+                <input type="text" id="name" name="name" placeholder="Как вас зовут">
+
+                <label for="message">Сообщение</label>
+                <textarea id="message" name="message" rows="6" placeholder="Что хотите рассказать или спросить?"></textarea>
+
+                <button type="submit" class="send-btn">Отправить</button>
+                <p id="form-status" class="note" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>Лунеов Игорь Альбертович, ИВТ-23-2 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
