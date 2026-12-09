@@ -1,8 +1,10 @@
 # Лабораторная работа 1
 ## [Сайт о виниловых пластинках](https://bulcka.github.io/habitflow/vinyl-site/index.html)
 ## [Макет в figma](https://www.figma.com/proto/qoY3gePsIyTazXnmNQA3go/%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D0%B0%D1%8F-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0-1-%E2%80%94-%D0%92%D0%B8%D0%BD%D0%B8%D0%BB%D0%BE%D0%B2%D1%8B%D0%B5-%D0%BF%D0%BB%D0%B0%D1%81%D1%82%D0%B8%D0%BD%D0%BA%D0%B8?node-id=2-2&p=f&t=rWTwfXciIgT2Bo2W-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1)
+## [Исходный код](https://github.com/Bulcka/habitflow/tree/main/vinyl-site)
 
 # Лабораторная работа 2 habitflow
+- [Исходный код и apk](https://github.com/Bulcka/habitflow/tree/main/habitflow)
 ## Как пользоваться
 1. При первом запуске пролистайте онбординг (или «Пропустить»).
 2. Нажмите «Зарегистрироваться»: имя, email, пароль ≥ 6 символов. Аккаунт хранится локально на устройстве.
@@ -15,3 +17,8 @@
 - HabitFlow — мобильное приложение для тех, кто хочет выработать полезные ежедневные привычки: пить воду, читать, заниматься спортом, высыпаться. Пользователь создаёт привычку, выбирая название, значок и цвет, и каждый день отмечает её выполнение одним нажатием. Главный мотивирующий элемент — серия дней подряд: приложение показывает, как долго удаётся не прерывать цепочку, и помогает не сбиться с пути.
 - Для оценки прогресса есть недельная статистика, календарь по каждой привычке и награды за достижения, например за первую отметку или серию в 7 и 30 дней. Интерфейс минималистичный, с мягкой фиолетовой палитрой, поддерживает светлую и тёмную темы. Все данные хранятся локально на устройстве, поэтому приложение работает без интернета.
 - [Ссылка на интерактивный макет](https://www.figma.com/proto/N5c20NAHl9hnfMFpLkQGnf/HabitFlow-%E2%80%94-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F?node-id=1-353&p=f&t=YsxtHZfe7D3517wi-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2)
+
+
+# Лабораторная работа 3
+- [Отчет и презентация](https://github.com/Bulcka/habitflow/tree/main/%D0%9E%D1%82%D1%87%D0%B5%D1%82%20WorkoutLog) 
+- [Исходный код и apk](https://github.com/Bulcka/habitflow/tree/main/workoutlog)
