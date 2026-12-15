@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>FoodGeo — MVP платформы заказа еды</title>
+<meta name="claude:search" content="Интерактивный симулятор платформы заказа еды с геолокацией: каталог ресторанов рядом, корзина, оплата, курьер на карте, уведомления. Показывает работу микросервисов, API Gateway, Eureka и очередей RabbitMQ; сервисы можно отключать. Похож на Яндекс Еду или Uber Eats.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--fg:#10243a;--card:#fff;--mut:#5d7083;--bd:#d3dbe3;--ac:#f2b705;--acf:#10243a;--tl:#0f8b8d;--ok:#1f8a4c;--er:#c0392b;--map:#e4eaf0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1620;--fg:#e6edf3;--card:#14232f;--mut:#8fa3b5;--bd:#27394a;--acf:#10243a;--tl:#35c0c2;--ok:#4cc27d;--er:#ff7566;--map:#0f1d28}}
+:root[data-theme=dark]{--bg:#0c1620;--fg:#e6edf3;--card:#14232f;--mut:#8fa3b5;--bd:#27394a;--acf:#10243a;--tl:#35c0c2;--ok:#4cc27d;--er:#ff7566;--map:#0f1d28}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)}
+h1{font-size:20px;margin:0;letter-spacing:-.02em;font-weight:700}h2{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;padding:12px;align-items:start}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;min-width:0}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--tl);outline-offset:1px}
+.pr{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{background:var(--fg);color:var(--bg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}.mut{color:var(--mut);font-size:12px}.b{font-weight:700}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--bd)}
+.ok{color:var(--ok)}.er{color:var(--er)}
+.svc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.svc button{display:flex;gap:5px;align-items:center;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.off .dot{background:var(--er)}.off{opacity:.7;text-decoration:line-through}
+.log{font:11px/1.5 ui-monospace,Consolas,monospace;max-height:140px;overflow:auto;background:var(--bg);border-radius:6px;padding:6px;margin-bottom:10px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px}td{padding:2px 4px;border-bottom:1px solid var(--bd)}
+svg{width:100%;height:auto;display:block;border-radius:8px;background:var(--map);cursor:crosshair}
+.steps{display:flex;gap:3px;margin:6px 0}.steps i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.steps i.f{background:var(--tl)}
+.card{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:8px}
+input[type=range]{width:120px;accent-color:var(--tl)}label{font-size:12px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+main>section:nth-child(3){display:none}body.dm main>section:nth-child(3){display:block}
+.dv{display:none}body.dm .dv{display:revert}
+#auth{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px;overflow:auto}#auth[hidden]{display:none}
+.ac{width:100%;max-width:360px;display:grid;gap:10px}
+input[type=text],input[type=email],input[type=password]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:9px 10px;width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>FoodGeo</h1><span class="mut dv">симулятор платформы: gateway → сервисы → очереди</span>
+<span style="flex:1"></span>
+<span id="who" class="b"></span><button id="lo" hidden>Выйти</button><label class="mut"><input type="checkbox" id="devt"> Режим разработчика</label><button class="pr dv" id="demo">Быстрый демо-заказ</button><button class="dv" id="reset">Сброс</button>
+</header>
+<main>
+<section><div class="tabs" id="tabs"></div><div id="tab"></div></section>
+<section><h2>Ваш адрес и курьеры. Клик по карте — задать адрес доставки</h2><svg id="map" viewBox="0 0 520 480"></svg><div class="mut dv" id="sql" style="margin-top:6px"></div></section>
+<section>
+<h2>Eureka: сервисы (клик — остановить/запустить)</h2><div class="svc" id="svc"></div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+<label>Отказ оплаты <b id="fv">30%</b><br><input type="range" id="fail" min="0" max="100" value="30"></label>
+<label>Скорость <b id="sv">1x</b><br><input type="range" id="spd" min="1" max="5" value="1"></label>
+<button id="dup">Дубль события</button></div>
+<h2>Очереди RabbitMQ (outbox: <span id="ob">0</span>)</h2><table id="qs"></table>
+<h2>События</h2><div class="log" id="evl"></div>
+<h2>API Gateway</h2><div class="log" id="gwl"></div>
+</section>
+</main>
+<div id="auth"><div class="ac"><h1>FoodGeo</h1><p class="mut" style="margin:0">Доставка еды из ресторанов рядом с вами</p>
+<div class="tabs"><button id="am-l" class="on">Вход</button><button id="am-r">Регистрация</button></div>
+<input id="an" type="text" placeholder="Имя" autocomplete="name" style="display:none"><input id="ae" type="email" placeholder="Email" autocomplete="email"><input id="ap" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+<div id="aerr" class="er"></div><button class="pr" id="ago">Войти</button><button id="ademo">Войти в демо-аккаунт</button></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),rub=n=>(n/100).toLocaleString('ru')+' ₽',uid=()=>Math.random().toString(36).slice(2,8),hh=()=>new Date().toTimeString().slice(0,8);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const C0={lat:52.3676,lon:4.9041},W=520,H=480,px=p=>(p.lon-4.8341)/.14*W,py=p=>(52.4076-p.lat)/.08*H;
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos(a.lat*r),y=(b.lat-a.lat)*r;return 6371*Math.hypot(x,y)};
+const MENU={'Пицца':[['Маргарита',590],['Пепперони',690],['Четыре сыра',750],['Тирамису',350]],'Суши':[['Ролл Филадельфия',620],['Ролл Калифорния',540],['Сет 24 шт',1490],['Мисо-суп',250]],'Бургеры':[['Чизбургер',420],['Двойной бургер',590],['Картофель фри',210],['Лимонад',180]],'Азия':[['Лапша вок',480],['Рамен',560],['Том ям',640],['Димсам',390]]};
+const NM=['Ла Белла','Токио','Бургер Хаус','Шанхай','Рома','Сакура','Гриль 42','Бамбук','Наполи','Нори','Смэш','Дракон','Тратто','Кайдзен','Бёрн','Лотос','Пицца Лаб','Рис'];
+const rests=NM.map((n,i)=>{const c=Object.keys(MENU)[i%4];return{id:'r'+i,name:n,cuisine:c,lat:C0.lat+(rnd()-.5)*.075,lon:C0.lon+(rnd()-.5)*.13,rating:(3.8+rnd()*1.2).toFixed(1),menu:MENU[c].map((m,j)=>({id:'r'+i+'m'+j,name:m[0],price:m[1]*100}))}});
+const cour=['Алекс','Мария','Игорь','Анна'].map((n,i)=>({id:'c'+i,name:n,lat:C0.lat+(rnd()-.5)*.06,lon:C0.lon+(rnd()-.5)*.1,st:'AVAILABLE'}));
+const QB={'payment.order-created.q':['order.created'],'payment.order-cancelled.q':['order.cancelled'],'order.payment-result.q':['payment.succeeded','payment.failed'],'order.courier-assigned.q':['courier.assigned'],'order.delivery-status.q':['delivery.status.changed','delivery.failed'],'delivery.order-paid.q':['order.paid'],'delivery.order-cancelled.q':['order.cancelled'],'notification.events.q':['order.paid','courier.assigned','delivery.status.changed','order.cancelled']};
+const STEPS=['PAYMENT_PENDING','PAID','COURIER_ASSIGNED','PICKED_UP','DELIVERING','DELIVERED'];
+const S={loc:{...C0},cart:{rid:null,q:{}},orders:[],tab:'r',rad:5,cu:'',fail:.3,spd:1,svc:{auth:1,rabbit:1,catalog:1,cart:1,order:1,payment:1,delivery:1,notification:1},Q:{},DLQ:{},out:[],pay:{},dels:{},seen:new Set(),notes:[],ev:[],gw:[],last:null,lastEv:null,n:1};
+for(const q in QB){S.Q[q]=[];S.DLQ[q]=0}
+const ord=id=>S.orders.find(o=>o.id===id);
+function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
+function gw(t){S.gw.unshift(hh()+' '+t);S.gw.length=Math.min(S.gw.length,14)}
+function evl(t){S.ev.unshift(hh()+' '+t);S.ev.length=Math.min(S.ev.length,30)}
+function call(m,p,svc){const cid=uid();if(!S.svc[svc]){gw(`${m} ${p} → ${svc}-service 503 UPSTREAM_UNAVAILABLE (circuit breaker) cid=${cid}`);toast('503: сервис '+svc+' недоступен');return false}gw(`${m} ${p} → ${svc}-service 200 jwt✓ cid=${cid}`);return true}
+function inner(t,svc){if(!S.svc[svc]){gw(`${t} 503 timeout/CB`);toast('503: '+svc+' недоступен, заказ не создан');return false}gw(`${t} 200 (Eureka lb://${svc}-service)`);return true}
+function pub(type,p,cid){const e={id:uid(),type,p,cid:cid||uid()};S.lastEv=e;S.out.push(e);evl('outbox + '+type)}
+function cancel(o,reason,refund,cid){o.status='CANCELLED';o.reason=reason;pub('order.cancelled',{orderId:o.id,userEmail:o.email,reason,refundRequired:refund},cid)}
+const HD={};
+HD['payment.order-created.q']=m=>{const id=m.p.orderId;if(S.pay[id])return;if(Math.random()<S.fail){S.pay[id]='FAILED';pub('payment.failed',{orderId:id,reason:'Отказ банка (мок)'},m.cid)}else{S.pay[id]='SUCCEEDED';pub('payment.succeeded',{orderId:id},m.cid)}};
+HD['payment.order-cancelled.q']=m=>{if(m.p.refundRequired&&S.pay[m.p.orderId]==='SUCCEEDED')S.pay[m.p.orderId]='REFUNDED'};
+HD['order.payment-result.q']=m=>{const o=ord(m.p.orderId);if(o.status==='CANCELLED'){if(m.type==='payment.succeeded')S.pay[o.id]='REFUNDED';return}if(o.status!=='PAYMENT_PENDING')return;if(m.type==='payment.succeeded'){o.status='PAID';pub('order.paid',{orderId:o.id,userEmail:o.email,rest:o.rest,dest:o.dest},m.cid)}else cancel(o,m.p.reason,false,m.cid)};
+HD['order.courier-assigned.q']=m=>{const o=ord(m.p.orderId);if(o.status==='PAID'){o.status='COURIER_ASSIGNED';o.courier=cour.find(c=>c.id===m.p.courierId).name;o.eta=m.p.etaMinutes}else if(o.status==='PAYMENT_PENDING')throw'RETRY'};
+HD['order.delivery-status.q']=m=>{const o=ord(m.p.orderId);if(m.type==='delivery.failed'){if(o.status==='PAID')cancel(o,'Курьер не найден',true,m.cid);return}const s=m.p.status,prev={PICKED_UP:'COURIER_ASSIGNED',DELIVERING:'PICKED_UP',DELIVERED:'DELIVERING'}[s];if(o.status===prev)o.status=s;else if(o.status!==s&&o.status!=='CANCELLED')throw'RETRY'};
+HD['delivery.order-paid.q']=m=>{const d=S.dels[m.p.orderId]={id:m.p.orderId,rest:m.p.rest,dest:m.p.dest,st:'SEARCHING_COURIER',n:0,cid:m.cid};assign(d)};
+HD['delivery.order-cancelled.q']=m=>{const d=S.dels[m.p.orderId];if(d&&!['DELIVERED','CANCELLED'].includes(d.st)){d.st='CANCELLED';const c=cour.find(c=>c.id===d.cr);if(c)c.st='AVAILABLE'}};
+HD['notification.events.q']=m=>{const p=m.p,t={'order.paid':'Оплата прошла, ищем курьера','courier.assigned':'Курьер найден, ожидание ~'+p.etaMinutes+' мин','delivery.status.changed':{PICKED_UP:'Курьер забрал заказ',DELIVERING:'Курьер в пути',DELIVERED:'Заказ доставлен. Приятного аппетита!'}[p.status],'order.cancelled':'Заказ отменён: '+p.reason}[m.type];const em=m.type==='order.paid'||m.type==='order.cancelled'||p.status==='DELIVERED';const oo=ord(p.orderId);S.notes.unshift({t,o:p.orderId,uid:oo&&oo.uid,em,time:hh()});if(S.tab==='n')renderTab();if(oo&&S.user&&oo.uid===S.user.id)toast((em?'✉ ':'🔔 ')+t)};
+function assign(d){if(d.st!=='SEARCHING_COURIER')return;if(!S.svc.delivery){setTimeout(()=>assign(d),2000);return}
+const f=cour.filter(c=>c.st==='AVAILABLE').map(c=>({c,k:km(c,d.rest)})).sort((a,b)=>a.k-b.k)[0];
+if(!f){if(++d.n>=5){d.st='FAILED';pub('delivery.failed',{orderId:d.id,reason:'Нет свободных курьеров'},d.cid)}else setTimeout(()=>assign(d),3000);return}
+f.c.st='BUSY';d.cr=f.c.id;d.st='ASSIGNED';pub('courier.assigned',{orderId:d.id,courierId:f.c.id,etaMinutes:Math.max(1,Math.round((f.k+km(d.rest,d.dest))/.4))},d.cid)}
+function move(){if(!S.svc.delivery)return;for(const d of Object.values(S.dels)){const c=cour.find(c=>c.id===d.cr);if(!c||!['ASSIGNED','PICKED_UP','DELIVERING'].includes(d.st))continue;
+if(d.st==='PICKED_UP'){d.st='DELIVERING';pub('delivery.status.changed',{orderId:d.id,status:'DELIVERING'},d.cid);continue}
+const t=d.st==='ASSIGNED'?d.rest:d.dest,k=km(c,t),st=.12*S.spd;
+if(k<=st){c.lat=t.lat;c.lon=t.lon;if(d.st==='ASSIGNED'){d.st='PICKED_UP';pub('delivery.status.changed',{orderId:d.id,status:'PICKED_UP'},d.cid)}else{d.st='DELIVERED';c.st='AVAILABLE';pub('delivery.status.changed',{orderId:d.id,status:'DELIVERED'},d.cid)}}
+else{c.lat+=(t.lat-c.lat)*st/k;c.lon+=(t.lon-c.lon)*st/k}}}
+function tick(){if(S.sess&&Date.now()>S.sess.exp){logout();toast('Сессия истекла, войдите снова')}save();
+if(S.svc.rabbit&&S.out.length)S.out.splice(0).forEach(e=>{evl('publish '+e.type);for(const q in QB)if(QB[q].includes(e.type))S.Q[q].push({...e,tries:0})});
+for(const q in QB){const sv=q.split('.')[0];if(!S.svc[sv]||!S.svc.rabbit||!S.Q[q].length)continue;const m=S.Q[q].shift(),k=m.id+q;
+if(S.seen.has(k)){evl('дубль '+m.type+' пропущен (идемпотентность)');continue}
+try{HD[q](m);S.seen.add(k);evl('✓ '+q.split('.')[0]+' ← '+m.type)}catch(x){if(x!=='RETRY')throw x;m.tries++;if(m.tries>=3){S.DLQ[q]++;evl('✗ DLQ '+q)}else{S.Q[q].push(m);evl('↻ retry '+q+' #'+m.tries)}}}
+move();draw()}
+function draw(){
+$('#map').innerHTML=`<circle cx="${px(S.loc)}" cy="${py(S.loc)}" r="${S.rad/9.5*W}" fill="none" stroke="var(--tl)" stroke-dasharray="4 4" opacity=".7"/>`
++Object.values(S.dels).filter(d=>['ASSIGNED','PICKED_UP','DELIVERING'].includes(d.st)).map(d=>{const c=cour.find(c=>c.id===d.cr);return `<polyline points="${px(c)},${py(c)} ${px(d.st==='ASSIGNED'?d.rest:d.dest)},${py(d.st==='ASSIGNED'?d.rest:d.dest)}" stroke="var(--ac)" stroke-width="2" stroke-dasharray="3 3" fill="none"/>`}).join('')
++rests.map(r=>`<circle cx="${px(r)}" cy="${py(r)}" r="${km(S.loc,r)<=S.rad?6:4}" fill="${km(S.loc,r)<=S.rad?'var(--fg)':'var(--mut)'}" opacity="${km(S.loc,r)<=S.rad?1:.5}"/>`).join('')
++cour.map(c=>`<g><rect x="${px(c)-7}" y="${py(c)-7}" width="14" height="14" rx="3" fill="${c.st==='AVAILABLE'?'var(--ok)':'var(--ac)'}" stroke="var(--fg)"/><text x="${px(c)+10}" y="${py(c)+4}" font-size="11" fill="var(--fg)">${c.name}</text></g>`).join('')
++`<path d="M${px(S.loc)} ${py(S.loc)-2}l-7-16a8 8 0 1 1 14 0z" fill="var(--er)"/><text x="${px(S.loc)+10}" y="${py(S.loc)-14}" font-size="11" fill="var(--fg)">вы</text>`;
+$('#svc').innerHTML=Object.keys(S.svc).map(k=>`<button data-s="${k}" class="${S.svc[k]?'':'off'}"><span class="dot"></span>${k}</button>`).join('');
+$('#ob').textContent=S.out.length;
+$('#qs').innerHTML=Object.keys(QB).map(q=>`<tr><td>${q}</td><td>${S.Q[q].length}</td><td class="${S.DLQ[q]?'er':'mut'}">dlq ${S.DLQ[q]}</td></tr>`).join('');
+$('#evl').textContent=S.ev.join('\n');$('#gwl').textContent=S.gw.join('\n');
+$('#sql').textContent=`PostGIS: ST_DWithin(location, ST_MakePoint(${S.loc.lon.toFixed(4)},${S.loc.lat.toFixed(4)})::geography, ${S.rad*1000}) ORDER BY ST_Distance`;
+if(S.tab==='o'||S.tab==='n')renderTab()}
+function list(){const e=$('#rl');if(!e)return;if(!call('GET',`/api/v1/restaurants?lat=${S.loc.lat.toFixed(3)}&radiusKm=${S.rad}`,'catalog')){e.innerHTML='<p class="er">Каталог недоступен (503). Включите catalog в панели Eureka.</p>';return}
+const a=rests.map(r=>({...r,d:km(S.loc,r)})).filter(r=>r.d<=S.rad&&(!S.cu||r.cuisine===S.cu)).sort((x,y)=>x.d-y.d);
+e.innerHTML=a.length?a.map(r=>`<div class="row"><div><span class="b">${r.name}</span> <span class="mut">★${r.rating} · ${r.cuisine}</span><br><span class="mut">${r.d.toFixed(1)} км · ~${Math.round(r.d/.4+10)} мин</span></div><button data-m="${r.id}">Меню</button></div>`).join(''):'<p class="mut">В радиусе нет ресторанов. Увеличьте радиус или сдвиньте адрес на карте.</p>'}
+function menu(id){if(!call('GET','/api/v1/restaurants/'+id+'/menu','catalog'))return;const r=rests.find(r=>r.id===id);$('#rl').innerHTML=`<button data-back="1">← К списку</button><h2 style="margin-top:8px">${r.name}</h2>`+r.menu.map(m=>`<div class="row"><span>${m.name}<br><span class="mut">${rub(m.price)}</span></span><button data-add="${m.id}">В корзину</button></div>`).join('')}
+function add(mid){const rid=mid.split('m')[0];if(!call('POST','/api/v1/cart/items','cart'))return;if(S.cart.rid&&S.cart.rid!==rid&&Object.keys(S.cart.q).length){gw('409 CONFLICT: позиции из разных ресторанов');toast('409: в корзине позиции другого ресторана. Очистите её.');return}S.cart.rid=rid;S.cart.q[mid]=(S.cart.q[mid]||0)+1;tabBtns();toast('Добавлено в корзину')}
+const item=id=>{const r=rests.find(r=>r.id===id.split('m')[0]);return r.menu.find(m=>m.id===id)};
+function cartSum(){return Object.entries(S.cart.q).reduce((s,[id,q])=>s+item(id).price*q,0)}
+function checkout(){const ids=Object.keys(S.cart.q);if(!ids.length)return toast('Корзина пуста');
+if(!call('POST','/api/v1/orders','order')||!inner('order → cart GET /internal/cart','cart')||!inner('order → catalog GET /internal/menu-items','catalog'))return;
+const r=rests.find(r=>r.id===S.cart.rid),o={id:'ORD-'+uid().toUpperCase().slice(0,5),r:r.name,items:ids.map(i=>({name:item(i).name,q:S.cart.q[i],price:item(i).price})),amount:cartSum(),status:'PAYMENT_PENDING',rest:{lat:r.lat,lon:r.lon},dest:{...S.loc},key:uid(),uid:S.user.id,email:S.user.email};
+S.orders.unshift(o);pub('order.created',{orderId:o.id,amountMinor:o.amount},uid());inner('order → cart DELETE /internal/cart','cart');S.cart={rid:null,q:{}};S.last=o;S.tab='o';tabs();toast('Заказ '+o.id+' создан')}
+function tabBtns(){$('#tabs').innerHTML=[['r','Рестораны'],['c','Корзина'+cn()],['o','Заказы'],['n','Уведомления'],['p','Профиль']].map(([k,v])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${v}</button>`).join('')}function tabs(){tabBtns();renderTab()}
+function renderTab(){const t=$('#tab');
+if(S.tab==='r'){if(!$('#rl')){t.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:8px"><label>Радиус <b id="rv">${S.rad} км</b><br><input type="range" id="rad" min="1" max="9" value="${S.rad}"></label><label>Кухня<br><select id="cu"><option value="">Все</option>${Object.keys(MENU).map(c=>`<option ${S.cu===c?'selected':''}>${c}</option>`).join('')}</select></label></div><div id="rl"></div>`;list()}return}
+if(S.tab==='c'){const ids=Object.keys(S.cart.q);t.innerHTML=ids.length?ids.map(i=>`<div class="row"><span>${item(i).name}<br><span class="mut">${rub(item(i).price)}</span></span><span><button data-q="${i}|-1">−</button> ${S.cart.q[i]} <button data-q="${i}|1">+</button></span></div>`).join('')+`<p class="b">Итого: ${rub(cartSum())}</p><button class="pr" data-act="co">Оформить заказ</button> <button data-act="cl">Очистить</button>`:'<p class="mut">Корзина пуста. Выберите ресторан во вкладке «Рестораны».</p>';return}
+if(S.tab==='o'){t.innerHTML=(S.last?'<button data-act="rep">Повторить запрос (тот же Idempotency-Key)</button>':'')+(mine().length?mine().map(o=>{const i=STEPS.indexOf(o.status);return `<div class="card"><div class="row" style="border:0;padding:0"><span class="b">${o.id} · ${o.r}</span><span class="chip ${o.status==='CANCELLED'?'er':o.status==='DELIVERED'?'ok':''}">${RU[o.status]}</span></div><div class="steps">${STEPS.map((s,j)=>`<i class="${i>=j?'f':''}"></i>`).join('')}</div><div class="mut">${o.items.map(x=>x.q+'× '+x.name).join(', ')}<br>Сумма ${rub(o.amount)} · оплата: ${PAYRU[S.pay[o.id]||o.payS||'PENDING']}${o.courier?' · курьер '+o.courier+', ~'+o.eta+' мин':''}${o.reason?'<br>Причина: '+o.reason:''}</div>${['PAYMENT_PENDING','PAID','COURIER_ASSIGNED'].includes(o.status)?`<button data-cancel="${o.id}" style="margin-top:6px">Отменить</button>`:''}</div>`}).join(''):'<p class="mut">Заказов пока нет.</p>');return}
+if(S.tab==='p')return profile();
+t.innerHTML=mynotes().length?mynotes().map(n=>`<div class="row"><span>${n.em?'✉':'🔔'} ${n.t}<br><span class="mut">${n.o} · ${n.time}</span></span></div>`).join(''):'<p class="mut">Уведомления появятся после оформления заказа (SSE + email через MailHog).</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){return}const d=b.dataset;
+if(d.t){S.tab=d.t;tabs()}else if(d.s){S.svc[d.s]=S.svc[d.s]?0:1;evl((S.svc[d.s]?'▲ запущен ':'▼ остановлен ')+d.s);draw()}
+else if(d.m)menu(d.m);else if(d.back)list();else if(d.add)add(d.add);
+else if(d.q){const[i,n]=d.q.split('|');S.cart.q[i]+=+n;if(S.cart.q[i]<=0)delete S.cart.q[i];tabBtns();renderTab()}
+else if(d.act==='co')checkout();else if(d.act==='home'){S.user.home={...S.loc};saveUsers();toast('Адрес сохранён как «Дом»');profile()}else if(d.act==='out')logout();else if(d.act==='cl'){S.cart={rid:null,q:{}};call('DELETE','/api/v1/cart','cart');renderTab()}
+else if(d.act==='rep'){call('POST','/api/v1/orders (Idempotency-Key '+S.last.key+')','order');gw('200 тот же заказ '+S.last.id+', дубль не создан');toast('Повтор: вернулся '+S.last.id+', дубля нет')}
+else if(d.cancel){const o=ord(d.cancel);if(!call('POST','/api/v1/orders/'+o.id+'/cancel','order'))return;if(['PAYMENT_PENDING','PAID','COURIER_ASSIGNED'].includes(o.status))cancel(o,'Отмена клиентом',o.status!=='PAYMENT_PENDING',uid())}
+else if(b.id==='dup'){if(!S.lastEv)return toast('Событий ещё нет');for(const q in QB)if(QB[q].includes(S.lastEv.type))S.Q[q].push({...S.lastEv,tries:0});evl('отправлен дубль '+S.lastEv.type)}
+else if(b.id==='demo'){const a=rests.map(r=>({r,d:km(S.loc,r)})).sort((x,y)=>x.d-y.d)[0].r;S.cart={rid:a.id,q:{[a.menu[0].id]:1,[a.menu[2].id]:2}};checkout()}
+else if(b.id==='reset')location.reload()});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='rad'){S.rad=+e.target.value;$('#rv').textContent=S.rad+' км';list()}else if(i==='cu'){S.cu=e.target.value;list()}
+else if(i==='fail'){S.fail=e.target.value/100;$('#fv').textContent=e.target.value+'%'}else if(i==='spd'){S.spd=+e.target.value;$('#sv').textContent=S.spd+'x'}});
+$('#map').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();S.loc={lon:4.8341+(e.clientX-r.left)/r.width*.14,lat:52.4076-(e.clientY-r.top)/r.height*.08};toast('Адрес доставки изменён');list()});
+/* ---- аккаунты (auth-service в браузере: localStorage, SHA-256, «JWT» 1 ч) ---- */
+const mem={},LS={g(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch{}return k in mem?mem[k]:d},s(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RU={PAYMENT_PENDING:'Ожидает оплаты',PAID:'Оплачен',COURIER_ASSIGNED:'Курьер назначен',PICKED_UP:'Курьер забрал',DELIVERING:'В пути',DELIVERED:'Доставлен',CANCELLED:'Отменён'},PAYRU={PENDING:'ожидание',SUCCEEDED:'оплачена',FAILED:'отказ',REFUNDED:'возврат'};
+S.carts={};S.user=null;S.sess=null;
+const mine=()=>S.user?S.orders.filter(o=>o.uid===S.user.id):[],mynotes=()=>S.user?S.notes.filter(n=>n.uid===S.user.id):[];
+const cn=()=>{const n=Object.values(S.cart.q).reduce((a,b)=>a+b,0);return n?' ('+n+')':''};
+const users=()=>LS.g('fg:users',[]),saveUsers=()=>{const l=users(),i=l.findIndex(x=>x.id===S.user.id);if(i>=0){l[i]=S.user;LS.s('fg:users',l)}};
+async function hp(e,p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fg:'+e+':'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent(e+p)))}}
+let am='login';
+function mode(m){am=m;$('#am-l').className=m==='login'?'on':'';$('#am-r').className=m==='login'?'':'on';$('#an').style.display=m==='login'?'none':'';$('#ago').textContent=m==='login'?'Войти':'Создать аккаунт';$('#aerr').textContent=''}
+function who(){$('#who').textContent=S.user?'👤 '+S.user.name:'';$('#lo').hidden=!S.user}
+function enter(u){S.user=u;S.sess={exp:Date.now()+36e5};LS.s('fg:session',{id:u.id,exp:S.sess.exp});S.cart=S.carts[u.id]||{rid:null,q:{}};LS.g('fg:o:'+u.id,[]).forEach(o=>{if(!ord(o.id))S.orders.push(o)});if(u.home)S.loc={...u.home};$('#auth').hidden=true;$('#ap').value='';$('#aerr').textContent='';who();S.tab='r';tabs();list();toast('Здравствуйте, '+u.name+'!')}
+function logout(){if(S.user){S.carts[S.user.id]=S.cart;save(1)}S.user=null;S.sess=null;LS.s('fg:session',null);S.cart={rid:null,q:{}};S.tab='r';who();tabs();$('#auth').hidden=false;mode('login')}
+function save(f){if(!S.user||!f&&(save.c=(save.c||0)+1)%10)return;LS.s('fg:o:'+S.user.id,S.orders.filter(o=>o.uid===S.user.id&&['DELIVERED','CANCELLED'].includes(o.status)).map(o=>({...o,payS:S.pay[o.id]||o.payS})))}
+async function go(){const e=$('#ae').value.trim().toLowerCase(),p=$('#ap').value,n=$('#an').value.trim(),er=$('#aerr');
+if(!call('POST','/api/v1/auth/'+(am==='login'?'login':'register'),'auth')){er.textContent='Сервис авторизации недоступен (503). Включите auth в режиме разработчика.';return}
+if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Введите корректный email';return}
+const l=users(),h=await hp(e,p);
+if(am==='register'){if(!n){er.textContent='Введите имя';return}if(p.length<6){er.textContent='Пароль: минимум 6 символов';return}if(l.some(u=>u.email===e)){er.textContent='Этот email уже зарегистрирован. Войдите в аккаунт.';gw('409 CONFLICT email занят');return}
+const u={id:uid()+uid(),name:n,email:e,hash:h,role:'CUSTOMER',home:null};l.push(u);LS.s('fg:users',l);gw('201 пользователь создан, роль CUSTOMER');enter(u)}
+else{const u=l.find(u=>u.email===e&&u.hash===h);if(!u){er.textContent='Неверный email или пароль';gw('401 UNAUTHORIZED');return}gw('200 JWT выдан (HS256, 1 ч)');enter(u)}}
+function profile(){if(!S.user)return;const u=S.user,m=mine(),sp=m.filter(o=>o.status==='DELIVERED').reduce((s,o)=>s+o.amount,0);
+$('#tab').innerHTML=`<div class="card"><div class="b">${esc(u.name)}</div><div class="mut">${esc(u.email)} · роль ${u.role}</div></div><p>Заказов: <b>${m.length}</b> · доставлено на <b>${rub(sp)}</b></p><p class="mut">Адрес доставки: ${S.loc.lat.toFixed(4)}, ${S.loc.lon.toFixed(4)}${u.home?' · дом сохранён':''}</p><button data-act="home">Сохранить адрес с карты как «Дом»</button> <button data-act="out">Выйти</button>`}
+$('#am-l').onclick=()=>mode('login');$('#am-r').onclick=()=>mode('register');$('#ago').onclick=go;$('#lo').onclick=logout;
+['#ae','#ap','#an'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
+$('#ademo').onclick=async()=>{const l=users();let u=l.find(u=>u.email==='demo@food.app');if(!u){u={id:uid()+uid(),name:'Демо Покупатель',email:'demo@food.app',hash:await hp('demo@food.app','demo123'),role:'CUSTOMER',home:null};l.push(u);LS.s('fg:users',l)}if(!call('POST','/api/v1/auth/login','auth')){$('#aerr').textContent='Сервис авторизации недоступен (503)';return}enter(u)};
+$('#devt').onchange=e=>document.body.classList.toggle('dm',e.target.checked);
+mode('login');{const s=LS.g('fg:session',null);if(s&&s.exp>Date.now()){const u=users().find(u=>u.id===s.id);if(u)enter(u)}}
+tabs();setInterval(tick,300);draw();
+</script>
+</body>
+</html>
